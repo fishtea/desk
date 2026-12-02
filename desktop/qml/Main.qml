@@ -28,7 +28,7 @@ ApplicationWindow {
             ColumnLayout { anchors.fill: parent; anchors.margins: 14; spacing: 8
                 Label { text: "工作台"; font.pixelSize: 16; font.bold: true; color: "#14213d" }
                 Repeater { model: ["对话操作", "本地检索", "PDF 工具", "智能整理", "压缩与安全", "知识库"]
-                    delegate: Button { text: modelData; Layout.fillWidth: true; flat: true; horizontalAlignment: Text.AlignLeft; onClicked: taskStatus = modelData + "模块" }
+                    delegate: Button { text: modelData; Layout.fillWidth: true; flat: true; onClicked: taskStatus = modelData + "模块" }
                 }
                 Item { Layout.fillHeight: true }
                 Label { text: "免费版 · 本地处理"; color: "#667085" }
