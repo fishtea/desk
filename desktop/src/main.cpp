@@ -8,7 +8,7 @@
 #include <string>
 #ifdef AI_FILE_MANAGER_WITH_QT
 #include <QApplication>
-#include <QQmlApplicationWorker>
+#include <QQmlApplicationEngine>
 #include <QUrl>
 #include <QQmlContext>
 #include "qt_controller.h"
@@ -46,7 +46,7 @@ int main(int argc, char *argv[]) {
     tray_menu.addAction(&show_action); tray_menu.addSeparator(); tray_menu.addAction(&quit_action);
     tray.setContextMenu(&tray_menu);
     QObject::connect(&quit_action, &QAction::triggered, &app, &QCoreApplication::quit);
-    QQmlApplicationWorker engine;
+    QQmlApplicationEngine engine;
     QString health_message;
     for (const auto& issue : health.issues) health_message += QString::fromStdString(issue.message) + "\n";
     if (health_message.isEmpty()) health_message = QStringLiteral("运行环境检查通过");
