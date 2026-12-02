@@ -7,6 +7,6 @@
     "libmupdf",
     "tesseract",
     "leptonica",
-    "onnxruntime-gpu"
+    "onnxruntime"
   ]
 }
