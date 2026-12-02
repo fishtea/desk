@@ -1,0 +1,62 @@
+name: Desktop Windows Build
+
+on:
+  push:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-windows.yml'
+  pull_request:
+    paths:
+      - 'desktop/**'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify feature matrix
+        shell: pwsh
+        run: ./desktop/tools/verify-feature-matrix.ps1
+      - name: Verify native C++ build boundary
+        shell: pwsh
+        run: ./desktop/tools/verify-native-build.ps1
+      - name: Verify native command dispatch
+        shell: pwsh
+        run: ./desktop/tools/verify-native-commands.ps1
+      - name: Verify release metadata
+        shell: pwsh
+        run: ./desktop/tools/verify-release-metadata.ps1
+      - name: Install native C++ dependencies
+        run: vcpkg install --triplet x64-windows --x-manifest-root=desktop
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.3'
+          arch: 'win64_msvc2022_64'
+          modules: 'qtshadertools'
+          cache: true
+      - name: Configure
+        run: cmake -G "Visual Studio 17 2022" -S desktop -B desktop/build -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DAI_FILE_MANAGER_WITH_QT=ON -DAI_FILE_MANAGER_WITH_NATIVE_ENGINES=ON
+      - name: Build
+        run: cmake --build desktop/build --config Release --parallel
+      - name: Core tests
+        run: ctest --test-dir desktop/build -C Release --output-on-failure
+      - name: Package smoke check
+        shell: pwsh
+        run: |
+          if (!(Test-Path desktop/build/Release/ai-file-manager.exe)) { throw 'missing executable' }
+          if (!(Test-Path desktop/build/Release/engines/ai-native-engine.exe)) { throw 'missing native engine' }
+          $capabilities = & desktop/build/Release/engines/ai-native-engine.exe engine-capabilities
+          if ($LASTEXITCODE -ne 0 -or $capabilities.Count -lt 20) { throw 'native engine capability smoke check failed' }
+      - name: Package
+        run: cpack --config desktop/build/CPackConfig.cmake -C Release
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-file-manager-windows-${{ github.sha }}
+          path: |
+            desktop/build/*.zip
+            desktop/build/*.exe
+            desktop/build/*.msi
+            desktop/build/*.msix
+          if-no-files-found: error
