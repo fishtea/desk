@@ -1,45 +1,10 @@
-# Build output
-build/
-build-*/
-out/
-install/
-dist/
-
-# vcpkg
-vcpkg_installed/
-desktop/vcpkg_installed/
-desktop/build-release/vcpkg_installed/
-vcpkg-manifest-install.log
-
-# CMake / IDE caches
-CMakeCache.txt
-CMakeFiles/
-cmake_install.cmake
-CPackConfig.cmake
-CPackSourceConfig.cmake
-CTestTestfile.cmake
-DartConfiguration.tcl
-Testing/
-Makefile
-*.ninja
-compile_commands.json
-CMakeUserPresets.json
-
-# Local temp
-tmp/
-
-# Tool / editor state
 .easycode/
 .vscode/
-.idea/
-*.user
-*.suo
-
-# OS files
-Thumbs.db
-Desktop.ini
-.DS_Store
-
-# Secrets
-.env
-.env.*
+tmp/
+desktop/build/
+desktop/build-release/
+desktop/config-check/
+desktop/verify/
+desktop/vs-verify/
+desktop/vcpkg_installed/
+desktop/*.user
